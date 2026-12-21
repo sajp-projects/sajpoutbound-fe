@@ -11,7 +11,11 @@ import {
   getAccessToken,
   getUser,
   saveAuthData,
+  setAuthNotice,
 } from "./storage";
+
+// Backend error code when the user's role is outside its work hours (jam kerja)
+const OUTSIDE_WORK_HOURS = "DI_LUAR_JAM_KERJA";
 
 // Flag to prevent race conditions during token refresh
 let isRefreshing = false;
@@ -118,6 +122,11 @@ axiosInstance.interceptors.response.use(
           console.error("Status:", err.response?.status);
           console.error("Response data:", err.response?.data);
           console.error("Request config:", err.config);
+
+          const data = err.response?.data as Partial<ApiResponse<unknown>>;
+          if (data?.errorType === OUTSIDE_WORK_HOURS && data.message) {
+            setAuthNotice(data.message);
+          }
         }
 
         clearAuthData();

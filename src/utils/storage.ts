@@ -45,3 +45,16 @@ export const getUser = (): User | null => {
 export const isAuthenticated = (): boolean => !!(getAccessToken() && getUser());
 
 export const getRoleId = (): string | null => getUser()?.roleId || null;
+
+// A message for the login page explaining why the user was logged out
+// (e.g. outside their role's work hours). Read once, then cleared.
+const AUTH_NOTICE_KEY = 'authNotice';
+
+export const setAuthNotice = (message: string): void =>
+  sessionStorage.setItem(AUTH_NOTICE_KEY, message);
+
+export const consumeAuthNotice = (): string | null => {
+  const message = sessionStorage.getItem(AUTH_NOTICE_KEY);
+  sessionStorage.removeItem(AUTH_NOTICE_KEY);
+  return message;
+};

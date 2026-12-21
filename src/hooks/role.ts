@@ -1,5 +1,5 @@
 import { ApiResponse, ApiErrorResult } from "@/types/api";
-import { Role } from "@/types/role";
+import { Role, RoleWorkHours } from "@/types/role";
 import {
   useMutation,
   useQuery,
@@ -35,6 +35,7 @@ export const roleKeys = {
   allRoles: () => [...roleKeys.all, "allRoles"] as const,
   details: () => [...roleKeys.all, "detail"] as const,
   detail: (id: string) => [...roleKeys.details(), id] as const,
+  workHours: (id: string) => [...roleKeys.all, "workHours", id] as const,
 };
 
 export interface RoleUpdateInput {
@@ -307,5 +308,83 @@ export function useDeleteRole(
       queryClient.invalidateQueries({ queryKey: userKeys.all });
     },
     ...options,
+  });
+}
+
+export function useRoleWorkHours(
+  { id }: { id: string },
+  options?: Omit<
+    UseQueryOptions<
+      RoleWorkHours,
+      Error,
+      RoleWorkHours,
+      ReturnType<typeof roleKeys.workHours>
+    >,
+    "queryKey" | "queryFn"
+  >
+) {
+  return useQuery({
+    queryKey: roleKeys.workHours(id),
+    queryFn: async () => {
+      const response = await fetchApi(`${BASE_URL}/roles/${id}/work-hours`);
+      const result: ApiResponse<RoleWorkHours> = await response.json();
+
+      if (!response.ok || !result.success || !result.data) {
+        throw new Error(
+          result.message || "Terjadi kesalahan saat mengambil jam kerja peran"
+        );
+      }
+
+      return result.data;
+    },
+    ...options,
+  });
+}
+
+export function useUpdateRoleWorkHours(
+  options?: UseMutationOptions<
+    RoleWorkHours,
+    Error,
+    { id: string } & RoleWorkHours
+  >
+) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, enabled, windows }) => {
+      const response = await fetchApi(
+        `${BASE_URL}/roles/${id}/work-hours`,
+        {},
+        {
+          method: "PUT",
+          body: JSON.stringify({
+            enabled,
+            windows: windows.map(({ dayOfWeek, startTime, endTime }) => ({
+              dayOfWeek,
+              startTime,
+              endTime,
+            })),
+          }),
+        }
+      );
+
+      const result = (await response.json()) as ApiErrorResult;
+
+      if (!result.success || !result.data) {
+        throw new Error(
+          JSON.stringify(
+            createErrorResponse(result, "Gagal menyimpan jam kerja peran")
+          )
+        );
+      }
+
+      return result.data as RoleWorkHours;
+    },
+    ...options,
+    onSuccess: (data, variables, context) => {
+      queryClient.setQueryData(roleKeys.workHours(variables.id), data);
+      queryClient.invalidateQueries({ queryKey: roleKeys.detail(variables.id) });
+      options?.onSuccess?.(data, variables, context);
+    },
   });
 }

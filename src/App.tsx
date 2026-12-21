@@ -29,6 +29,7 @@ const TambahPeran = lazy(() => import("./pages/role/addRole"));
 // Lazy import untuk halaman izin
 const DaftarIzin = lazy(() => import("./pages/permission/permissionList"));
 const IzinPeran = lazy(() => import("./pages/role/permissionOfRole"));
+const JamKerjaPeran = lazy(() => import("./pages/role/workHoursOfRole"));
 
 // Lazy import untuk halaman gudang
 const DaftarGudang = lazy(() => import("./pages/warehouse/listWarehouse"));
@@ -206,6 +207,13 @@ export default function App() {
       path: ":id/izin",
       element: <IzinPeran />,
       resource: PERMISSION.RESOURCES.PERMISSION,
+      action: PERMISSION.ACTIONS.UPDATE,
+      redirectTo: "/peran",
+    },
+    {
+      path: ":id/jam-kerja",
+      element: <JamKerjaPeran />,
+      resource: PERMISSION.RESOURCES.ROLE,
       action: PERMISSION.ACTIONS.UPDATE,
       redirectTo: "/peran",
     },

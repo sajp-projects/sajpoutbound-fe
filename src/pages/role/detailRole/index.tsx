@@ -12,11 +12,12 @@ import {
 import { PERMISSION } from "@/constant/PERMISSION";
 import { useAuth } from "@/hooks/auth";
 import { useRolePermissions } from "@/hooks/permission";
-import { useDeleteRole, useRole } from "@/hooks/role";
+import { useDeleteRole, useRole, useRoleWorkHours } from "@/hooks/role";
 import { cn } from "@/lib/utils";
 import { formatDate } from "@/utils/date";
 import { hasPermission } from "@/utils/permission";
 import { getRoleId } from "@/utils/storage";
+import { WORK_DAYS, formatWindow, sortWindows } from "@/utils/workHours";
 import {
   isConfirmed,
   showDeleteConfirmationAlert,
@@ -26,6 +27,7 @@ import {
 import {
   ArrowLeft,
   Calendar,
+  Clock,
   Edit,
   Eye,
   Info,
@@ -101,6 +103,11 @@ export default function DetailPeran() {
       refetchOnMount: "always",
       retry: 1,
     }
+  );
+
+  const { data: workHours, isLoading: isLoadingWorkHours } = useRoleWorkHours(
+    { id: id || "" },
+    { refetchOnMount: "always", retry: 1, enabled: !!id }
   );
 
   const deleteRoleMutation = useDeleteRole({
@@ -267,6 +274,62 @@ export default function DetailPeran() {
                       </div>
                     </div>
                   </div>
+
+                  <div className="p-4 border border-gray-200 rounded-lg">
+                    <h3 className="flex items-center mb-1 text-lg font-medium text-gray-900">
+                      <Clock className="w-5 h-5 mr-2 text-gray-500" />
+                      Jam Kerja
+                    </h3>
+                    {isLoadingWorkHours ? (
+                      <p className="text-sm text-gray-500">Memuat...</p>
+                    ) : !workHours ? (
+                      <p className="text-sm text-gray-500">
+                        Jam kerja tidak dapat dimuat
+                      </p>
+                    ) : !workHours.enabled ? (
+                      <p className="text-sm text-gray-500">
+                        Tidak dibatasi, pengguna dengan peran ini bisa akses
+                        kapan saja
+                      </p>
+                    ) : (
+                      <>
+                        <p className="mb-3 text-sm text-gray-500">
+                          Pengguna hanya bisa login pada jam berikut (WIB)
+                        </p>
+                        <div className="space-y-1.5">
+                          {WORK_DAYS.map((day) => {
+                            const dayWindows = sortWindows(
+                              workHours.windows.filter(
+                                (w) => w.dayOfWeek === day.dayOfWeek
+                              )
+                            );
+                            return (
+                              <div
+                                key={day.dayOfWeek}
+                                className="flex justify-between gap-4 text-sm"
+                              >
+                                <span className="text-gray-500">
+                                  {day.name}
+                                </span>
+                                <span
+                                  className={cn(
+                                    "font-medium text-right",
+                                    dayWindows.length === 0
+                                      ? "text-red-600"
+                                      : "text-gray-900"
+                                  )}
+                                >
+                                  {dayWindows.length === 0
+                                    ? "Libur"
+                                    : dayWindows.map(formatWindow).join(", ")}
+                                </span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </>
+                    )}
+                  </div>
                 </div>
 
                 <div className="space-y-4">
@@ -312,6 +375,17 @@ export default function DetailPeran() {
                             >
                               <Edit className="w-4 h-4 mr-2" />
                               Edit Peran
+                            </Button>
+                          </Link>
+                        )}
+                        {hasRoleUpdateAccess && (
+                          <Link to={`/peran/${id}/jam-kerja`} className="w-full">
+                            <Button
+                              variant="outline"
+                              className="justify-start w-full text-blue-600 border-blue-200 hover:bg-blue-50 hover:text-blue-700"
+                            >
+                              <Clock className="w-4 h-4 mr-2" />
+                              Kelola Jam Kerja
                             </Button>
                           </Link>
                         )}

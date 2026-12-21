@@ -18,6 +18,8 @@ export const PERMISSION = {
     CANCEL_ITEMS: "CANCEL_ITEMS",
     UPDATE_WEIGHING_METHOD: "UPDATE_WEIGHING_METHOD",
     MANUAL_WEIGHING_OVERRIDE: "MANUAL_WEIGHING_OVERRIDE",
+    // Muat Barang & Batal Muat on a shipment
+    LOAD_ITEMS: "LOAD_ITEMS",
   },
   RESOURCES: {
     DASHBOARD: "dashboard",

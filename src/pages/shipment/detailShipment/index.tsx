@@ -851,6 +851,13 @@ export default function DetailPengiriman() {
     PERMISSION.ACTIONS.UPDATE
   );
 
+  // Muat Barang / Muat Sisa is its own permission, separate from shipment UPDATE
+  const hasLoadItemsAccess = hasPermission(
+    permissions,
+    PERMISSION.RESOURCES.PENGIRIMAN,
+    PERMISSION.ACTIONS.LOAD_ITEMS
+  );
+
   const hasPengirimanUpdateTallyAccess = hasPermission(
     permissions,
     PERMISSION.RESOURCES.PENGIRIMAN,
@@ -2766,7 +2773,7 @@ export default function DetailPengiriman() {
 
                                       // If no items chosen yet
                                       if (chosenCount === 0) {
-                                        return hasPengirimanUpdateAccess ? (
+                                        return hasLoadItemsAccess ? (
                                           <Button
                                             variant="outline"
                                             size="sm"
@@ -2865,7 +2872,7 @@ export default function DetailPengiriman() {
 
                                       // Partial chosen - show load remaining button
                                       const buttons = [];
-                                      if (hasPengirimanUpdateAccess) {
+                                      if (hasLoadItemsAccess) {
                                         buttons.push(
                                           <Button
                                             key="muat-sisa"
@@ -3201,6 +3208,7 @@ export default function DetailPengiriman() {
                             })()}
                           </div>
                           {(hasPengirimanUpdateAccess ||
+                            hasLoadItemsAccess ||
                             hasPengirimanWeighAccess) && (
                             <div className="pt-3 mt-3 space-y-2 border-t border-gray-100">
                               {(() => {
@@ -3232,7 +3240,7 @@ export default function DetailPengiriman() {
 
                                 // If no items chosen yet
                                 if (chosenCount === 0) {
-                                  return hasPengirimanUpdateAccess ? (
+                                  return hasLoadItemsAccess ? (
                                     <Button
                                       variant="outline"
                                       size="sm"
@@ -3325,7 +3333,7 @@ export default function DetailPengiriman() {
 
                                 // Partial chosen - show both buttons
                                 const buttons = [];
-                                if (hasPengirimanUpdateAccess) {
+                                if (hasLoadItemsAccess) {
                                   buttons.push(
                                     <Button
                                       key="muat"

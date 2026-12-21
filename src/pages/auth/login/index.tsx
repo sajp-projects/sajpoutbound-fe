@@ -1,4 +1,5 @@
 import { useAuth } from "@/hooks/auth";
+import { consumeAuthNotice } from "@/utils/storage";
 import { LoginError, LoginFormData } from "@/types/auth";
 import { joiResolver } from "@hookform/resolvers/joi";
 import Joi from "joi";
@@ -41,7 +42,10 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [isCapsLockOn, setIsCapsLockOn] = useState(false);
   const { loginMutation, checkAuthRedirect } = useAuth();
-  const [generalError, setGeneralError] = useState<string | null>(null);
+  // Shows why the user was logged out, e.g. outside their role's work hours
+  const [generalError, setGeneralError] = useState<string | null>(() =>
+    consumeAuthNotice()
+  );
 
   const form = useForm<LoginFormData>({
     resolver: joiResolver(schema),
